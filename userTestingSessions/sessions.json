@@ -190,5 +190,14 @@
     "insights": 80,
     "file": "configuration-workflow-synthesis.html",
     "pin": true
+  },
+  {
+    "id": "squashed-rebased-adriana-2026-12-14",
+    "title": "Squash &amp; rebase — Adriana",
+    "date": "2026-12-14",
+    "participant": "Adriana Girla",
+    "feature": "Squash & rebase (project versioning)",
+    "insights": 12,
+    "file": "squashed-rebased-adriana-2026-12-14.html"
   }
 ]
