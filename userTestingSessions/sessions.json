@@ -208,5 +208,14 @@
     "feature": "Squash & rebase (project versioning)",
     "insights": 8,
     "file": "squashed-rebased-alex-goj-2026-12-07.html"
+  },
+  {
+    "id": "squashed-rebased-bianca-2026-12-04",
+    "title": "Squash - rebase — Bianca",
+    "date": "2026-12-04",
+    "participant": "Bianca",
+    "feature": "Squash & rebase (project versioning)",
+    "insights": 13,
+    "file": "squashed-rebased-bianca-2026-12-04.html"
   }
 ]
