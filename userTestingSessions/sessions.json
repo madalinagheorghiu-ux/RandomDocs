@@ -199,5 +199,14 @@
     "feature": "Squash & rebase (project versioning)",
     "insights": 12,
     "file": "squashed-rebased-adriana-2026-12-14.html"
+  },
+  {
+    "id": "squashed-rebased-alex-goj-2026-12-07",
+    "title": "Squash - rebase — Alex Goj (SaaS)",
+    "date": "2026-12-07",
+    "participant": "Alex Goj",
+    "feature": "Squash & rebase (project versioning)",
+    "insights": 8,
+    "file": "squashed-rebased-alex-goj-2026-12-07.html"
   }
 ]
