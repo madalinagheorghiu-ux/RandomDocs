@@ -216,14 +216,14 @@
 
 <!-- ============ 3 ============ -->
 <h2 id="s3"><span class="n">3</span>Compare &amp; diffs — the trusted tool</h2>
-<p class="lede">Compare is what people actually reach for to understand a version. Its absence inside branch history, and its noise, are the two recurring asks.</p>
+<p class="lede">Compare is what people actually reach for to understand a version. The one gap Bianca hit — comparing squashed-away versions — has since been added; its noise is the remaining ask.</p>
 
 <div class="block k">
   <span class="blabel">Key points</span>
   <ul>
     <li><b>Compare is the trusted way to see what changed</b> — used for reviews and for debugging, in preference to reading a resource-changed list.
       <span class="src"><i>Bianca</i><i>Adriana</i></span></li>
-    <li><b>It&rsquo;s missing exactly where squash removes the versions.</b> Branch history has no compare, so the squashed-away versions can&rsquo;t be diffed — the most-wanted extension.
+    <li><b>Comparing squashed-away versions — resolved.</b> In Bianca&rsquo;s version branch history had no compare, so what was squashed + rebased couldn&rsquo;t be diffed (&ldquo;that would be super nice&rdquo;). It was added in the versions tested in the two later sessions and will be in the implementation.
       <span class="src"><i>Bianca</i></span></li>
   </ul>
 </div>
@@ -239,8 +239,6 @@
 <div class="block w">
   <span class="blabel">Weak points</span>
   <ul>
-    <li><b>You can&rsquo;t compare the squashed-away versions.</b> She&rsquo;d want compare at least within what was squashed + rebased — &ldquo;that would be super nice.&rdquo;
-      <span class="src"><i>Bianca</i></span></li>
     <li><b>Compare is noisy: incidental node-position changes show up as modifications.</b> &ldquo;It kills me, I see too much.&rdquo; The team has tried to strip positions and internal IDs but it isn&rsquo;t fully reliable — a candidate for an AI-assisted clean-up.
       <span class="src"><i>Bianca</i></span></li>
   </ul>
@@ -293,7 +291,6 @@
 <div class="callout">
   <ol>
     <li><b>Preserve per-commit history (iteration 2) — and how to signal it.</b> The developer&rsquo;s objection to squash is losing the per-commit view; the clean-rebase iteration answers it but adds per-version conflict resolution. Decide the sequencing deliberately, since it changes who adopts the feature.</li>
-    <li><b>Compare inside branch history / for squashed versions.</b> The single most-wanted extension — compare is the trusted tool and it disappears exactly where squash removes the versions.</li>
     <li><b>Surface a squashed version&rsquo;s origin.</b> Show the starting committed version (not just &ldquo;created from main&rdquo;) so a reviewer can tell where the squashed work began.</li>
     <li><b>A distinct icon / treatment for squashed-rebased versions,</b> to defuse the first-contact confusion about base-moved-vs-work-moved — and a stronger current-version highlight than the current grey.</li>
     <li><b>Commit-messages-on-graph default</b> — off by default, on for troubleshooting, was the clearest preference.</li>
@@ -332,7 +329,7 @@
 
 <div class="callout" style="margin-top:1.5rem">
   <h4>The through-line across all three</h4>
-  <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Compare is the tool people trust to understand a change — more than any resource-changed list or history view. The squash-rebase work is well understood and the navigation is discoverable, but its value is capped until you can compare the versions it collapses, and until compare itself stops showing position noise. Fix compare, and the rest of the feature lands.</p>
+  <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Compare is the tool people trust to understand a change — more than any resource-changed list or history view. The squash-rebase work is well understood and the navigation is discoverable; comparing the versions squash collapses was the one gap Bianca hit and it has since been added. What&rsquo;s left is making compare quieter — stop position noise reading as modifications — so the tool people rely on most stays trustworthy.</p>
 </div>
 
 <footer>
