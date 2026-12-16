@@ -217,5 +217,14 @@
     "feature": "Squash & rebase (project versioning)",
     "insights": 13,
     "file": "squashed-rebased-bianca-2026-12-04.html"
+  },
+  {
+    "id": "squashed-rebased-synthesis",
+    "title": "Squash - rebase — synthesis",
+    "date": "2026-12-16",
+    "participant": "Bianca, Alex Goj, Adriana",
+    "feature": "Squash & rebase (synthesis)",
+    "insights": 33,
+    "file": "squashed-rebased-synthesis.html"
   }
 ]

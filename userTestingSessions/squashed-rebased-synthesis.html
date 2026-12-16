@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squash &amp; rebase — synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF8F1; --paper-2:#F3EEE2; --ink:#211F1B; --ink-soft:#5A554C;
+    --rule:#D8D1C0; --mark:#B23A2E; --amber:#9C7A1E; --green:#2E6F5E;
+    --blue:#3A5A78; --plum:#6E4A6B; --hl:#FBF1D9; --shadow:rgba(33,31,27,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    font-size:14px;-webkit-font-smoothing:antialiased;line-height:1.5}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px 64px}
+
+  header.mast{border-bottom:1px solid var(--rule);margin-top:36px;margin-bottom:20px;padding-bottom:16px}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  h1{font-size:24px;line-height:1.2;margin:8px 0 6px;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0 0 6px;max-width:62ch}
+  .who{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:12px}
+  .who span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--rule);
+    border-radius:999px;padding:4px 12px}
+  .who b{color:var(--ink);font-weight:600}
+
+  h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:44px 0 4px;
+     padding-top:20px;border-top:1px solid var(--rule)}
+  h2 .n{color:var(--ink-soft);font-weight:600;margin-right:8px}
+  h3{font-size:16px;font-weight:600;margin:30px 0 8px;letter-spacing:-.01em}
+  h3 .n{color:var(--ink-soft);font-weight:600;margin-right:6px}
+  .lede{color:var(--ink-soft);font-size:13.5px;margin:2px 0 6px;max-width:66ch}
+
+  .block{margin:14px 0 22px}
+  .blabel{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    display:flex;align-items:center;gap:7px;margin-bottom:9px}
+  .blabel::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .k .blabel{color:var(--ink-soft)}
+  .s .blabel{color:var(--green)}
+  .w .blabel{color:var(--mark)}
+
+  ul{list-style:none;margin:0;padding:0}
+  li{background:#fff;border:1px solid var(--rule);border-radius:12px;
+    padding:13px 15px;margin-bottom:8px;font-size:13.5px;line-height:1.5;color:var(--ink-soft);
+    box-shadow:0 1px 2px rgba(33,31,27,.05)}
+  li b{color:var(--ink);font-weight:600}
+  .k li{border-left:3px solid var(--rule)}
+  .s li{border-left:3px solid var(--green)}
+  .w li{border-left:3px solid var(--mark)}
+  .src{display:block;margin-top:7px;font-size:11px;color:var(--ink-soft)}
+  .src i{font-style:normal;background:var(--paper-2);border:1px solid var(--rule);
+    border-radius:999px;padding:2px 8px;margin-right:5px;letter-spacing:.02em}
+
+  .split{background:var(--hl);border:1px solid var(--amber);border-left-width:3px;
+    border-radius:12px;padding:14px 16px;margin:10px 0 18px;font-size:13.5px;color:var(--ink)}
+  .split .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    color:var(--amber);display:block;margin-bottom:7px}
+  .split .side{margin-top:9px;padding-left:12px;border-left:2px solid var(--rule);color:var(--ink-soft)}
+  .split .side b{color:var(--ink)}
+
+  .callout{background:#fff;border:1px solid var(--rule);border-radius:12px;
+    padding:16px 18px;margin:18px 0;box-shadow:0 1px 2px rgba(33,31,27,.05)}
+  .callout h4{margin:0 0 9px;font-size:13px;font-weight:700;letter-spacing:.01em}
+  .callout ol{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-soft)}
+  .callout ol li{background:none;border:none;box-shadow:none;padding:3px 0;margin:0;border-left:none}
+  .callout ol li b{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;background:#fff;
+    border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--rule);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
+    font-weight:700;background:var(--paper-2)}
+  td.c{color:var(--ink-soft)}
+  .tablewrap{overflow-x:auto}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule);
+    font-size:12px;color:var(--ink-soft)}
+  footer a{color:var(--blue)}
+  @media(max-width:560px){ .wrap{padding:0 16px 48px} h1{font-size:20px} h2{font-size:17px} }
+  .proto{margin:14px 0 0}
+  .proto a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+    color:var(--blue);text-decoration:none;background:#fff;border:1px solid var(--rule);
+    border-radius:999px;padding:6px 14px;box-shadow:0 1px 2px rgba(33,31,27,.05)}
+  .proto a:hover{border-color:var(--blue)}
+
+  nav.toc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    background:var(--paper-2);border:1px solid var(--rule);border-radius:12px;
+    padding:11px 13px;margin:0 0 8px}
+  .toclabel{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    color:var(--ink-soft);margin-right:4px}
+  nav.toc a{font-size:12.5px;color:var(--ink-soft);text-decoration:none;
+    background:#fff;border:1px solid var(--rule);border-radius:999px;padding:4px 11px;white-space:nowrap}
+  nav.toc a:hover{border-color:var(--ink-soft);color:var(--ink)}
+  nav.toc a b{color:var(--ink);font-weight:700;margin-right:3px}
+  h2[id],h3[id]{scroll-margin-top:16px}
+  @media(max-width:560px){ nav.toc a{font-size:12px;padding:3px 9px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">Cross-session synthesis · December 2026</div>
+  <h1>Squash &amp; rebase — synthesis</h1>
+  <p class="sub">Three user-testing sessions on the new squash + rebase feature in the project-versioning &amp; branching console — the rebase model, branch history, navigating squashed-away versions, compare, and the surrounding graph. 33 individual findings, consolidated.</p>
+  <div class="who">
+    <span><b>Bianca</b> · experienced dev, OTP reviews · 4 Dec · 48 min</span>
+    <span><b>Alex Goj</b> · SaaS configurator (OTP) · 7 Dec · 24 min</span>
+    <span><b>Adriana</b> · configurator, many branches · 14 Dec · 30 min</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <span class="toclabel">Contents</span>
+  <a href="#s1"><b>1</b> Rebase model &amp; merge-vs-rebase</a>
+  <a href="#s2"><b>2</b> Branch history &amp; squashed versions</a>
+  <a href="#s3"><b>3</b> Compare &amp; diffs</a>
+  <a href="#s4"><b>4</b> Graph, colours &amp; the 5.9 jump</a>
+  <a href="#s5"><b>5</b> Decisions to make</a>
+  <a href="#s6"><b>6</b> Bugs</a>
+  <a href="#s7"><b>7</b> Coverage &amp; caveats</a>
+</nav>
+
+<!-- ============ 1 ============ -->
+<h2 id="s1"><span class="n">1</span>The rebase model, and merge vs rebase</h2>
+<p class="lede">All three read the feature correctly. Where they part ways is preference — and that splits cleanly by background.</p>
+
+<div class="block k">
+  <span class="blabel">Key points</span>
+  <ul>
+    <li><b>Everyone understood squash-rebase correctly</b> — branch commits squashed into one, placed on top of the latest main version. The concept landed; the disagreement is about whether they want it.
+      <span class="src"><i>Bianca</i><i>Alex Goj</i><i>Adriana</i></span></li>
+    <li><b>Preference splits by role.</b> The developer wants merge (keep the branch, see every commit); the configurators find squash-rebase acceptable and one confirms the need is real. See the split box below.
+      <span class="src"><i>Bianca</i><i>Adriana</i><i>Alex Goj</i></span></li>
+    <li><b>Two of three raised the same prerequisite unprompted:</b> a WIP version on main should block rebase. It matched their expectation rather than surprising them.
+      <span class="src"><i>Adriana</i><i>Alex Goj</i></span></li>
+    <li><b>The instinct is still &ldquo;merge branch into main&rdquo;</b> even inside the rebase scenario — the reflex they reach for first.
+      <span class="src"><i>Adriana</i><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<div class="block s">
+  <span class="blabel">Strengths</span>
+  <ul>
+    <li><b>The model is legible.</b> Each described it back accurately; Bianca also named the iteration-2 tradeoff (keeping commits means resolving conflicts on every version of the branch).
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>The rebase use case is validated.</b> A long-lived feature branch while main advances: pull main in, resolve conflicts on your branch, verify, then merge — rather than the merge landing straight in main.
+      <span class="src"><i>Adriana</i><i>Bianca</i></span></li>
+    <li><b>Requiring committed (not WIP) versions matched expectations.</b> Nobody expected to rebase into a draft.
+      <span class="src"><i>Adriana</i><i>Alex Goj</i></span></li>
+  </ul>
+</div>
+
+<div class="block w">
+  <span class="blabel">Weak points</span>
+  <ul>
+    <li><b>First contact is confusing: the branch&rsquo;s work does not go to main — only its base moves.</b> The usual model is that starting a branch from V4 carries everything behind it, so &ldquo;the base moved but the work went nowhere&rdquo; isn&rsquo;t obvious. A distinct icon for a squashed/rebased version would help.
+      <span class="src"><i>Adriana</i></span></li>
+    <li><b>Squash deleting the branch and collapsing commits feels &ldquo;dodgy&rdquo;</b> to someone who values seeing what changed per commit — she&rsquo;d still want that history.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Branch history shows rebase and merge in the wrong order.</b> &ldquo;Merge into main&rdquo; appeared before the rebase; she expects chronological (created → commits → rebase → merge).
+      <span class="src"><i>Adriana</i></span></li>
+  </ul>
+</div>
+
+<div class="split">
+  <span class="tag">⚡ Who is squash-rebase for?</span>
+  <b>The same feature reads very differently by role — plan the rollout around that.</b>
+  <div class="side"><b>The developer wants merge, not rebase.</b> She keeps the branch and sees every commit; squash-rebase that removes the branch and combines commits into one feels wrong. Not a bug — a preference rooted in how she reviews. <span style="color:var(--ink-faint)">— Bianca, OTP reviews</span></div>
+  <div class="side"><b>The configurator has a real rebase need.</b> Her team runs many branches a day; pulling main into a feature branch before merging is a concrete scenario, and she found the feature mostly intuitive. <span style="color:var(--ink-faint)">— Adriana</span></div>
+  <div class="side"><b>The SaaS configurator doesn&rsquo;t need it at all.</b> Solo, fast (3-week) SaaS work: branches only per-feature with immediate merge. Rebase, branch history and version-ID search are not felt needs — the feature is really for OTP&rsquo;s collaborative, multi-branch setup. <span style="color:var(--ink-faint)">— Alex Goj</span></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="s2"><span class="n">2</span>Branch history &amp; navigating squashed versions</h2>
+<p class="lede">Getting <em>to</em> a squashed-away version is easy. Understanding what it contains once you&rsquo;re there is the gap.</p>
+
+<div class="block k">
+  <span class="blabel">Key points</span>
+  <ul>
+    <li><b>Read-only navigation into a squashed-away version was discovered easily by all three</b> — the one interaction nobody struggled with.
+      <span class="src"><i>Adriana</i><i>Alex Goj</i><i>Bianca</i></span></li>
+    <li><b>Once there, you still can&rsquo;t tell what changed</b> — two participants, same gap, two framings: where did the versions start from, and what actually changed in this one.
+      <span class="src"><i>Alex Goj</i><i>Bianca</i></span></li>
+    <li><b>Branch history carries the full picture, and the scroll-to-highlight clicks once the graph is complex</b> — unremarkable on a toy example, valued on a real one.
+      <span class="src"><i>Alex Goj</i></span></li>
+  </ul>
+</div>
+
+<div class="block s">
+  <span class="blabel">Strengths</span>
+  <ul>
+    <li><b>The 3-dots route to a read-only squashed version is self-evident.</b> All three found it without help.
+      <span class="src"><i>Adriana</i><i>Alex Goj</i><i>Bianca</i></span></li>
+    <li><b>The highlight-in-graph as you scroll branch history is &ldquo;really cool&rdquo;</b> — he only appreciated it once there were many squashes and real complexity.
+      <span class="src"><i>Alex Goj</i></span></li>
+  </ul>
+</div>
+
+<div class="block w">
+  <span class="blabel">Weak points</span>
+  <ul>
+    <li><b>After squash, the origin of the versions isn&rsquo;t clear.</b> They vanish from the graph; branch history says &ldquo;created from main&rdquo; but not the starting committed version. With four or more versions the reviewer can&rsquo;t tell where they began.
+      <span class="src"><i>Alex Goj</i></span></li>
+    <li><b>View-only navigation doesn&rsquo;t show what changed.</b> She reached the version but had to enter each resource to see anything — wants the modified-resources list shown first, then decide whether to open the designer.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>The current-version highlight (grey) is too subtle.</b> You only notice it when scrolling, and rows at the same level get confusing — he&rsquo;d make it stronger / more distinct.
+      <span class="src"><i>Alex Goj</i></span></li>
+  </ul>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="s3"><span class="n">3</span>Compare &amp; diffs — the trusted tool</h2>
+<p class="lede">Compare is what people actually reach for to understand a version. Its absence inside branch history, and its noise, are the two recurring asks.</p>
+
+<div class="block k">
+  <span class="blabel">Key points</span>
+  <ul>
+    <li><b>Compare is the trusted way to see what changed</b> — used for reviews and for debugging, in preference to reading a resource-changed list.
+      <span class="src"><i>Bianca</i><i>Adriana</i></span></li>
+    <li><b>It&rsquo;s missing exactly where squash removes the versions.</b> Branch history has no compare, so the squashed-away versions can&rsquo;t be diffed — the most-wanted extension.
+      <span class="src"><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<div class="block s">
+  <span class="blabel">Strengths</span>
+  <ul>
+    <li><b>Compare is her debugging method.</b> Business-rule changes she reads straight off compare; UI changes she opens the version for. Both, depending on the case.
+      <span class="src"><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<div class="block w">
+  <span class="blabel">Weak points</span>
+  <ul>
+    <li><b>You can&rsquo;t compare the squashed-away versions.</b> She&rsquo;d want compare at least within what was squashed + rebased — &ldquo;that would be super nice.&rdquo;
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Compare is noisy: incidental node-position changes show up as modifications.</b> &ldquo;It kills me, I see too much.&rdquo; The team has tried to strip positions and internal IDs but it isn&rsquo;t fully reliable — a candidate for an AI-assisted clean-up.
+      <span class="src"><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="s4"><span class="n">4</span>Graph, colours &amp; the 5.9 jump</h2>
+<p class="lede">The graph itself is liked; the cost is re-learning a lot of surface at once.</p>
+
+<div class="block k">
+  <span class="blabel">Key points</span>
+  <ul>
+    <li><b>The graph is the preferred view; the list isn&rsquo;t worth investing in.</b> Colours help you go straight to your own branch, and the squashed-version icon reads well.
+      <span class="src"><i>Alex Goj</i><i>Adriana</i></span></li>
+    <li><b>5.9 moved a lot at once</b> — header, icons, the panel from left to right, the download/export flow. Experienced users pay a real re-orientation cost even when the end state is fine.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Commit messages on the graph are used, but should default off.</b> They name the bug per build (useful for troubleshooting) yet are noise when you just want to switch branches.
+      <span class="src"><i>Adriana</i><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<div class="block s">
+  <span class="blabel">Strengths</span>
+  <ul>
+    <li><b>Colours let you jump to your own branch.</b> Not a lookup of who-owns-what — just &ldquo;mine is green, go there.&rdquo;
+      <span class="src"><i>Adriana</i><i>Alex Goj</i></span></li>
+    <li><b>The squashed-version icon is intuitive</b> and was identified immediately.
+      <span class="src"><i>Alex Goj</i></span></li>
+    <li><b>Export-to-notifications nets out positive.</b> One extra click, but you can start an export and keep working while it runs.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Date on a version is genuinely useful</b> — she maps versions to production deploys with it.
+      <span class="src"><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<div class="block w">
+  <span class="blabel">Weak points</span>
+  <ul>
+    <li><b>Too many changes at once in 5.9.</b> The download control especially — &ldquo;it gave me some damage&rdquo; until she found it; export now resolving in notifications was another surprise to absorb.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Archive is hidden in a 3-dots menu holding a single option</b> — &ldquo;too much&rdquo; for one item. Intentional low-visibility, but it wasn&rsquo;t found at first.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>Version ID is never used</b> — only for DB look-ups / troubleshooting. Showing it on the selected version alone would be enough; it doesn&rsquo;t need to ride along everywhere.
+      <span class="src"><i>Bianca</i></span></li>
+  </ul>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="s5"><span class="n">5</span>Decisions to make</h2>
+<div class="callout">
+  <ol>
+    <li><b>Preserve per-commit history (iteration 2) — and how to signal it.</b> The developer&rsquo;s objection to squash is losing the per-commit view; the clean-rebase iteration answers it but adds per-version conflict resolution. Decide the sequencing deliberately, since it changes who adopts the feature.</li>
+    <li><b>Compare inside branch history / for squashed versions.</b> The single most-wanted extension — compare is the trusted tool and it disappears exactly where squash removes the versions.</li>
+    <li><b>Surface a squashed version&rsquo;s origin.</b> Show the starting committed version (not just &ldquo;created from main&rdquo;) so a reviewer can tell where the squashed work began.</li>
+    <li><b>A distinct icon / treatment for squashed-rebased versions,</b> to defuse the first-contact confusion about base-moved-vs-work-moved — and a stronger current-version highlight than the current grey.</li>
+    <li><b>Commit-messages-on-graph default</b> — off by default, on for troubleshooting, was the clearest preference.</li>
+    <li><b>Cut diff noise</b> — node positions and internal IDs showing up as changes undermine compare, the tool people rely on most.</li>
+  </ol>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="s6"><span class="n">6</span>Bugs surfaced</h2>
+<div class="block w">
+  <span class="blabel">Weak points</span>
+  <ul>
+    <li><b>Branch history ordering.</b> Rebase and merge appear out of chronological order.
+      <span class="src"><i>Adriana</i></span></li>
+    <li><b>Squashed B1/B2 render with the merge wedged between them</b> on the graph — confirmed a bug in-session.
+      <span class="src"><i>Bianca</i><i>Antonia</i></span></li>
+    <li><b>Version tags shift on hover</b> — they should stay fixed, with date + ID appearing on hover.
+      <span class="src"><i>Bianca</i></span></li>
+    <li><b>A squashed version lost modifications on refresh</b> (attributed to the mock backend on the PR) — a squash should keep everything from the versions it squashed.
+      <span class="src"><i>Alex Goj</i></span></li>
+  </ul>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="s7"><span class="n">7</span>Coverage &amp; caveats</h2>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Session</th><th>Covered</th><th>Caveat worth carrying</th></tr></thead>
+  <tbody>
+    <tr><td><b>Bianca</b> · 4 Dec · 48 min</td><td class="c">Rebase model, branch history, compare, graph, export, archive, metadata</td><td class="c">Developer perspective (OTP reviews); strongest voice for merge-over-rebase and for compare. Auto-diarization rotated the three voices heavily — attributions set from content.</td></tr>
+    <tr><td><b>Alex Goj</b> · 7 Dec · 24 min</td><td class="c">Rebase model, branch history, squashed-version navigation, graph</td><td class="c">SaaS/OTP context: doesn&rsquo;t use branches himself, so he frames who the feature is <em>for</em> rather than testing his own need.</td></tr>
+    <tr><td><b>Adriana</b> · 14 Dec · 30 min</td><td class="c">Rebase model, rebase-vs-merge, branch history, version navigation</td><td class="c">Configurator on a many-branch team; found it mostly intuitive. A password spoken during screen-share setup was redacted from her report.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout" style="margin-top:1.5rem">
+  <h4>The through-line across all three</h4>
+  <p style="margin:0;font-size:.93rem;color:var(--ink-soft)">Compare is the tool people trust to understand a change — more than any resource-changed list or history view. The squash-rebase work is well understood and the navigation is discoverable, but its value is capped until you can compare the versions it collapses, and until compare itself stops showing position noise. Fix compare, and the rest of the feature lands.</p>
+</div>
+
+<footer>
+  Built from three session reports: Bianca (4 Dec), Alex Goj (7 Dec), Adriana (14 Dec).
+  Individual reports, with transcripts and screen frames, are in
+  <a href="https://madalinagheorghiu-ux.github.io/RandomDocs/userTestingSessions/">userTestingSessions</a>.
+</footer>
+
+</div>
+</body>
+</html>
